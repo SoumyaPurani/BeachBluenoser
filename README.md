@@ -1,92 +1,79 @@
 # BeachBluenoserApp
 
+A simple Android application to browse Nova Scotia beaches, view daily beach conditions, filter by attributes (sandy/rocky, wheelchair accessibility, floating wheelchair), and save favorite beaches. The app uses Firebase Firestore for beach and survey data and Firebase Authentication for user profiles and favorites.
 
+This README replaces the generic template with concrete, minimal setup and usage information for this Android project.
 
-## Getting started
+## Features
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- Browse beaches with images and daily condition summaries (capacity, visual water conditions, parking).
+- Filter beaches by type (Rocky / Sandy), wheelchair accessibility, floating wheelchair support, and capacity/parking.
+- Save and view favorite beaches per user (uses Firestore array field `favBeaches`).
+- Firebase Cloud Messaging subscription to `warnings` topic for push notifications.
+- Daily survey / reset mechanism using a `survey` collection in Firestore.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Key Firestore collections and documents used by the app
 
-## Add your files
+- `beach` — documents for each beach (fields: name, image, capacity, sandyOrRocky, wheelchairAccessible / wheelchairRamp, floatingWheelchair, beachCapacityTextForTheDay, beachVisualWaveConditionsTextForTheDay, beachParkingConForDay, etc.).
+- `survey` — used for daily survey/reset. The app checks for today's document id (formatted `dd-MMM-yyyy`) and will reset per-beach fields when missing.
+- `BBUSERSTABLE-PROD` — user documents keyed by Firebase UID. Uses an array field `favBeaches` to store favorite beach names.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+(These collection names and fields are referenced directly in the app source: MainActivity.java, BeachListActivity.java, AddFavBeach.java.)
+
+## Prerequisites
+
+- Android Studio (recommended latest stable) with Android SDK.
+- A Firebase project with Firestore and Authentication enabled.
+- Add `google-services.json` to the app module (app/) when you configure Firebase for the Android app.
+- Internet access on device/emulator.
+
+## Required Android permissions and behavior
+
+- INTERNET (for Firestore / network requests).
+- On Android S / API 31+ the app requests POST_NOTIFICATIONS at runtime to enable notifications.
+
+## Quick setup and run
+
+1. Clone the repository:
 
 ```
-cd existing_repo
-git remote add origin https://git.cs.dal.ca/wiedemann/bluenoserApp.git
-git branch -M main
-git push -uf origin main
+git clone https://github.com/SoumyaPurani/BeachBluenoser.git
+cd BeachBluenoser
 ```
 
-## Integrate with your tools
+2. Open the project in Android Studio (Open -> select the project folder).
 
-- [ ] [Set up project integrations](https://git.cs.dal.ca/wiedemann/bluenoserApp/-/settings/integrations)
+3. Configure Firebase:
+   - Create a Firebase project and register an Android app (use your app package name com.example.beachbluenoser).
+   - Download `google-services.json` and place it in app/.
+   - Enable Firestore and Authentication (Email sign-in or other providers you prefer).
 
-## Collaborate with your team
+4. Ensure dependencies sync (Gradle sync).
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+5. Run the app on an emulator or device.
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Note: The app expects some Firestore documents/collections. For full functionality seed at least:
+- A `beach` collection with beach documents containing a `name` and optionally `image`, `capacity`, `sandyOrRocky`, `wheelchairRamp`/`wheelchairAccessible`, and daily fields like `beachCapacityTextForTheDay` and `beachVisualWaveConditionsTextForTheDay`.
+- Optionally create a `survey` document for today's date (formatted `dd-MMM-yyyy`) to avoid automatic reset behavior.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- The main screen lists beaches and allows filtering via multi-select (beach type) and capacity dropdown.
+- Toggle favorites to show only the user's saved beaches (requires authentication and entries under `BBUSERSTABLE-PROD/<UID>/favBeaches`).
+- Tap Login/Profile to sign in or view profile.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Notes for developers
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+- Important source files to inspect:
+  - app/src/main/java/com/example/beachbluenoser/MainActivity.java
+  - app/src/main/java/com/example/beachbluenoser/BeachListActivity.java
+  - app/src/main/java/com/example/beachbluenoser/AddFavBeach.java
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- The app subscribes to a Firebase Messaging topic `warnings` and logs/requests notification token on startup.
+- Firestore document access is done directly from activities; you may want to centralize database access for cleaner testing and reuse.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Troubleshooting
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+- If the app shows "No data today!" messages, check `survey` collection for today's document id (date format `dd-MMM-yyyy`).
+- If favorites do not appear, ensure the authenticated user has a document in `BBUSERSTABLE-PROD` with an array field `favBeaches`.
 
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
