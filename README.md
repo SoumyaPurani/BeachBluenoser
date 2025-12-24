@@ -14,11 +14,11 @@ This README replaces the generic template with concrete, minimal setup and usage
 
 ## Key Firestore collections and documents used by the app
 
-- `beach` — documents for each beach (fields: name, image, capacity, sandyOrRocky, wheelchairAccessible / wheelchairRamp, floatingWheelchair, beachCapacityTextForTheDay, beachVisualWaveConditionsTextForTheDay, beachParkingConForDay, etc.).
+- `beach` — documents for each beach (fields: name, image, sandyOrRocky, wheelchairAccessible, floatingWheelchair, beachCapacityTextForTheDay, beachVisualWaveConditionsTextForTheDay, beachParkingConForDay, etc.).
 - `survey` — used for daily survey/reset. The app checks for today's document id (formatted `dd-MMM-yyyy`) and will reset per-beach fields when missing.
 - `BBUSERSTABLE-PROD` — user documents keyed by Firebase UID. Uses an array field `favBeaches` to store favorite beach names.
 
-(These collection names and fields are referenced directly in the app source: MainActivity.java, BeachListActivity.java, AddFavBeach.java.)
+(These collection names and fields are referenced directly in the app source: MainActivity.java, beachLanding.java, AddFavBeach.java.)
 
 ## Prerequisites
 
@@ -30,7 +30,7 @@ This README replaces the generic template with concrete, minimal setup and usage
 ## Required Android permissions and behavior
 
 - INTERNET (for Firestore / network requests).
-- On Android S / API 31+ the app requests POST_NOTIFICATIONS at runtime to enable notifications.
+- The app requests POST_NOTIFICATIONS at runtime based on a Build.VERSION_CODES.S check in code (the runtime permission check is present in MainActivity).
 
 ## Quick setup and run
 
@@ -53,7 +53,7 @@ cd BeachBluenoser
 5. Run the app on an emulator or device.
 
 Note: The app expects some Firestore documents/collections. For full functionality seed at least:
-- A `beach` collection with beach documents containing a `name` and optionally `image`, `capacity`, `sandyOrRocky`, `wheelchairRamp`/`wheelchairAccessible`, and daily fields like `beachCapacityTextForTheDay` and `beachVisualWaveConditionsTextForTheDay`.
+- A `beach` collection with beach documents containing a `name` and optionally `image`, `sandyOrRocky`, `wheelchairAccessible`, `floatingWheelchair`, and daily fields like `beachCapacityTextForTheDay` and `beachVisualWaveConditionsTextForTheDay`.
 - Optionally create a `survey` document for today's date (formatted `dd-MMM-yyyy`) to avoid automatic reset behavior.
 
 ## Usage
@@ -66,7 +66,7 @@ Note: The app expects some Firestore documents/collections. For full functionali
 
 - Important source files to inspect:
   - app/src/main/java/com/example/beachbluenoser/MainActivity.java
-  - app/src/main/java/com/example/beachbluenoser/BeachListActivity.java
+  - app/src/main/java/com/example/beachbluenoser/beachLanding.java
   - app/src/main/java/com/example/beachbluenoser/AddFavBeach.java
 
 - The app subscribes to a Firebase Messaging topic `warnings` and logs/requests notification token on startup.
@@ -76,4 +76,3 @@ Note: The app expects some Firestore documents/collections. For full functionali
 
 - If the app shows "No data today!" messages, check `survey` collection for today's document id (date format `dd-MMM-yyyy`).
 - If favorites do not appear, ensure the authenticated user has a document in `BBUSERSTABLE-PROD` with an array field `favBeaches`.
-
